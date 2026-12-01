@@ -1,5 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'components/navigation.dart';
+
+import 'Page/home.dart';
+import 'Page/subjects.dart';
+import 'Page/goals.dart';
+import 'Page/progress.dart';
+import 'Page/settings.dart';
 
 void main() {
   runApp(const MyApp());
@@ -12,22 +19,22 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-int selectedPage = 0; // Starts on "Goals" like your screenshot
 bool hasNotification = true;
-
-final List<({IconData icon, String label})> _navItems = const [
-  (icon: LucideIcons.home, label: "Home"),
-  (icon: LucideIcons.bookOpen, label: "Subjects"),
-  (icon: LucideIcons.target, label: "Goals"),
-  (icon: LucideIcons.barChart2, label: "Progress"),
-  (icon: LucideIcons.settings, label: "Settings"),
-];
+int selectedPage = 0;
 
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    int selectedPage = 0;
     bool hasNotification = true;
+
+    final List<Widget> pages = const [
+      Home(),
+      Subjects(),
+      Goals(),
+      Progress(),
+      Settings(),
+    ];
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -66,84 +73,15 @@ class _MyAppState extends State<MyApp> {
             ),
           ],
         ),
-        bottomNavigationBar: Container(
-          margin: const EdgeInsets.all(16),
-          height: 72,
-          decoration: BoxDecoration(
-            color: const Color(0xfffefefe),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x14000000), // Soft subtle shadow
-                blurRadius: 16,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Row(
-              children: List.generate(_navItems.length, (index) {
-                final item = _navItems[index];
-                final isSelected = selectedPage == index;
-                const activeColor = Color(0xff2563eb); // Crisp blue
-                const inactiveColor = Color(0xff64748b); // Slate grey
+        body: IndexedStack(index: selectedPage, children: pages),
 
-                return Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      setState(() {
-                        selectedPage = index;
-                      });
-                    },
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // 1. Short pill-shaped top indicator
-                        Positioned(
-                          top: 0,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: isSelected ? 34 : 0,
-                            height: 3.5,
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? activeColor
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                        // 2. Centered Icon & Label
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              item.icon,
-                              size: 24,
-                              color: isSelected ? activeColor : inactiveColor,
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              item.label,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: isSelected ? activeColor : inactiveColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
+        bottomNavigationBar: Navigation(
+          selectedPage: selectedPage,
+          onSelectPage: (index) {
+            setState(() {
+              selectedPage = index;
+            });
+          },
         ),
       ),
     );
